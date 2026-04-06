@@ -2,12 +2,29 @@
 #include "esphome/core/log.h"
 #include "esphome/core/hal.h"
 
+#include <esp_gap_ble_api.h>
+
 #ifdef USE_ESP32
 
 namespace esphome {
 namespace emerald_ble {
 
 static const char *const TAG = "emerald_ble";
+
+void Emerald::setup() {
+  // Configure BLE security for Emerald's authenticated pairing
+  // Emerald requires SC+MITM+Bond with keyboard+display IO capability
+  esp_ble_io_cap_t iocap = ESP_IO_CAP_KBDISP;
+  esp_ble_gap_set_security_param(ESP_BLE_SM_IOCAP_MODE, &iocap, sizeof(esp_ble_io_cap_t));
+
+  uint8_t key_size = 16;
+  esp_ble_gap_set_security_param(ESP_BLE_SM_MAX_KEY_SIZE, &key_size, sizeof(uint8_t));
+
+  esp_ble_auth_req_t auth_req = ESP_LE_AUTH_REQ_SC_MITM_BOND;
+  esp_ble_gap_set_security_param(ESP_BLE_SM_AUTHEN_REQ_MODE, &auth_req, sizeof(esp_ble_auth_req_t));
+
+  ESP_LOGI(TAG, "BLE security configured (SC+MITM+Bond, KeyboardDisplay, 16-byte key)");
+}
 
 void Emerald::dump_config() {
   ESP_LOGCONFIG(TAG, "EMERALD");
