@@ -1,0 +1,70 @@
+substitutions:
+  # Board — uncomment yours, comment the rest:
+  board: esp32dev            # ESP32-DevKitC, HW-394, NodeMCU-32S
+  # board: wemos_d1_mini32   # Wemos/LOLIN D1 Mini ESP32
+  # board: nodemcu-32s       # NodeMCU-32S (AI-Thinker)
+
+  # Emerald device
+  emerald_mac: "30:1B:97:01:02:03"
+  pulses_per_kwh: "1000"
+
+esphome:
+  name: emerald-ble
+
+esp32:
+  board: ${board}
+  framework:
+    type: arduino
+
+logger:
+api:
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "emerald-ble Fallback"
+
+# BLE security — required for Emerald's authenticated pairing
+# auth_req_mode and max_key_size require ESPHome 2026.4.0+
+# On 2026.3.x, pull esp32_ble from dev (see external_components below)
+esp32_ble:
+  io_capability: keyboard_display
+  auth_req_mode: sc_mitm_bond
+  max_key_size: 16
+
+esp32_ble_tracker:
+
+external_components:
+  # Emerald BLE sensor component
+  - source: github://lnxd/esphome-emerald
+    components: [emerald_ble]
+
+  # Remove this block once you're on ESPHome 2026.4.0+
+  - source: github://esphome/esphome@dev
+    components: [esp32_ble]
+
+time:
+  - platform: homeassistant
+    id: homeassistant_time
+
+ble_client:
+  - mac_address: ${emerald_mac}
+    id: emerald_advisor
+
+sensor:
+  - platform: emerald_ble
+    ble_client_id: emerald_advisor
+    power:
+      name: "Emerald Power"
+    daily_energy:
+      name: "Emerald Daily Energy"
+    energy:
+      name: "Emerald Total Energy"
+    battery_level:
+      name: "Emerald Battery"
+    pairing_code: !secret emerald_pairing_code
+    pulses_per_kwh: ${pulses_per_kwh}
+    time_id: homeassistant_time
