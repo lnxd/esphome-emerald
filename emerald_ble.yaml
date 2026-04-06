@@ -27,24 +27,11 @@ wifi:
   ap:
     ssid: "emerald-ble Fallback"
 
-# BLE security — required for Emerald's authenticated pairing
-# auth_req_mode and max_key_size require ESPHome 2026.4.0+
-# On 2026.3.x, pull esp32_ble from dev (see external_components below)
-esp32_ble:
-  io_capability: keyboard_display
-  auth_req_mode: sc_mitm_bond
-  max_key_size: 16
-
 esp32_ble_tracker:
 
 external_components:
-  # Emerald BLE sensor component
   - source: github://lnxd/esphome-emerald
     components: [emerald_ble]
-
-  # Remove this block once you're on ESPHome 2026.4.0+
-  - source: github://esphome/esphome@dev
-    components: [esp32_ble, esp32_ble_tracker, esp32_ble_client]
 
 time:
   - platform: homeassistant
@@ -65,6 +52,6 @@ sensor:
       name: "Emerald Total Energy"
     battery_level:
       name: "Emerald Battery"
-    pairing_code: !secret emerald_pairing_code
+    pairing_code: 000000
     pulses_per_kwh: ${pulses_per_kwh}
     time_id: homeassistant_time
