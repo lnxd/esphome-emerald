@@ -44,7 +44,7 @@ external_components:
 
   # Remove this block once you're on ESPHome 2026.4.0+
   - source: github://esphome/esphome@dev
-    components: [esp32_ble]
+    components: [esp32_ble, esp32_ble_tracker, esp32_ble_client]
 
 time:
   - platform: homeassistant
